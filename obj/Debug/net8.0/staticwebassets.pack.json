@@ -1,0 +1,125 @@
+{
+  "Files": [
+    {
+      "Id": "C:\\Users\\tunam\\Caligor'un Eli\\bin\\Debug\\net8.0\\wwwroot\\_framework\\blazor.webassembly.js",
+      "PackagePath": "staticwebassets\\_framework\\blazor.webassembly.js"
+    },
+    {
+      "Id": "C:\\Users\\tunam\\Caligor'un Eli\\obj\\Debug\\net8.0\\compressed\\h5d5yzvkbi.gz",
+      "PackagePath": "staticwebassets\\_framework\\blazor.webassembly.js.gz"
+    },
+    {
+      "Id": "C:\\Users\\tunam\\Caligor'un Eli\\obj\\Debug\\net8.0\\scopedcss\\bundle\\IblisinEliClone.styles.css",
+      "PackagePath": "staticwebassets\\IblisinEliClone.styles.css"
+    },
+    {
+      "Id": "C:\\Users\\tunam\\Caligor'un Eli\\wwwroot\\css\\app.css",
+      "PackagePath": "staticwebassets\\css\\app.css"
+    },
+    {
+      "Id": "C:\\Users\\tunam\\Caligor'un Eli\\wwwroot\\css\\bootstrap\\bootstrap.min.css",
+      "PackagePath": "staticwebassets\\css\\bootstrap\\bootstrap.min.css"
+    },
+    {
+      "Id": "C:\\Users\\tunam\\Caligor'un Eli\\wwwroot\\css\\bootstrap\\bootstrap.min.css.map",
+      "PackagePath": "staticwebassets\\css\\bootstrap\\bootstrap.min.css.map"
+    },
+    {
+      "Id": "C:\\Users\\tunam\\Caligor'un Eli\\wwwroot\\favicon.png",
+      "PackagePath": "staticwebassets\\favicon.png"
+    },
+    {
+      "Id": "C:\\Users\\tunam\\Caligor'un Eli\\wwwroot\\icon-192.png",
+      "PackagePath": "staticwebassets\\icon-192.png"
+    },
+    {
+      "Id": "C:\\Users\\tunam\\Caligor'un Eli\\wwwroot\\images\\Caligor arena.png",
+      "PackagePath": "staticwebassets\\images\\Caligor arena.png"
+    },
+    {
+      "Id": "C:\\Users\\tunam\\Caligor'un Eli\\wwwroot\\images\\Caligor.png",
+      "PackagePath": "staticwebassets\\images\\Caligor.png"
+    },
+    {
+      "Id": "C:\\Users\\tunam\\Caligor'un Eli\\wwwroot\\images\\Centaur arena.png",
+      "PackagePath": "staticwebassets\\images\\Centaur arena.png"
+    },
+    {
+      "Id": "C:\\Users\\tunam\\Caligor'un Eli\\wwwroot\\images\\Centaur.png",
+      "PackagePath": "staticwebassets\\images\\Centaur.png"
+    },
+    {
+      "Id": "C:\\Users\\tunam\\Caligor'un Eli\\wwwroot\\images\\Golem.png",
+      "PackagePath": "staticwebassets\\images\\Golem.png"
+    },
+    {
+      "Id": "C:\\Users\\tunam\\Caligor'un Eli\\wwwroot\\images\\Golemarena.png",
+      "PackagePath": "staticwebassets\\images\\Golemarena.png"
+    },
+    {
+      "Id": "C:\\Users\\tunam\\Caligor'un Eli\\wwwroot\\images\\Lich arena.png",
+      "PackagePath": "staticwebassets\\images\\Lich arena.png"
+    },
+    {
+      "Id": "C:\\Users\\tunam\\Caligor'un Eli\\wwwroot\\images\\Lich.png",
+      "PackagePath": "staticwebassets\\images\\Lich.png"
+    },
+    {
+      "Id": "C:\\Users\\tunam\\Caligor'un Eli\\wwwroot\\images\\Magmaros arena.png",
+      "PackagePath": "staticwebassets\\images\\Magmaros arena.png"
+    },
+    {
+      "Id": "C:\\Users\\tunam\\Caligor'un Eli\\wwwroot\\images\\Magmaros.png",
+      "PackagePath": "staticwebassets\\images\\Magmaros.png"
+    },
+    {
+      "Id": "C:\\Users\\tunam\\Caligor'un Eli\\wwwroot\\images\\Owlbear.png",
+      "PackagePath": "staticwebassets\\images\\Owlbear.png"
+    },
+    {
+      "Id": "C:\\Users\\tunam\\Caligor'un Eli\\wwwroot\\images\\Owlbeararena.png",
+      "PackagePath": "staticwebassets\\images\\Owlbeararena.png"
+    },
+    {
+      "Id": "C:\\Users\\tunam\\Caligor'un Eli\\wwwroot\\images\\battle_bg.jpg",
+      "PackagePath": "staticwebassets\\images\\battle_bg.jpg"
+    },
+    {
+      "Id": "C:\\Users\\tunam\\Caligor'un Eli\\wwwroot\\images\\map_bg.jpg",
+      "PackagePath": "staticwebassets\\images\\map_bg.jpg"
+    },
+    {
+      "Id": "C:\\Users\\tunam\\Caligor'un Eli\\wwwroot\\images\\menu_bg.jpg",
+      "PackagePath": "staticwebassets\\images\\menu_bg.jpg"
+    },
+    {
+      "Id": "C:\\Users\\tunam\\Caligor'un Eli\\wwwroot\\images\\rules.png",
+      "PackagePath": "staticwebassets\\images\\rules.png"
+    },
+    {
+      "Id": "C:\\Users\\tunam\\Caligor'un Eli\\wwwroot\\index.html",
+      "PackagePath": "staticwebassets\\index.html"
+    },
+    {
+      "Id": "C:\\Users\\tunam\\Caligor'un Eli\\wwwroot\\sample-data\\weather.json",
+      "PackagePath": "staticwebassets\\sample-data\\weather.json"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.IblisinEliClone.Microsoft.AspNetCore.StaticWebAssets.props",
+      "PackagePath": "build\\Microsoft.AspNetCore.StaticWebAssets.props"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.build.IblisinEliClone.props",
+      "PackagePath": "build\\IblisinEliClone.props"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.buildMultiTargeting.IblisinEliClone.props",
+      "PackagePath": "buildMultiTargeting\\IblisinEliClone.props"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.buildTransitive.IblisinEliClone.props",
+      "PackagePath": "buildTransitive\\IblisinEliClone.props"
+    }
+  ],
+  "ElementsToRemove": []
+}

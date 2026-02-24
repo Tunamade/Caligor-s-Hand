@@ -1,0 +1,79 @@
+<div class="menu-container">
+    <div class="menu-content">
+        <h1 class="game-title">Caligor'un Eli</h1>
+        <p class="game-subtitle">Kartlarına Güveniyor Musun?</p>
+
+        <div class="button-group">
+            <button class="menu-btn play-btn" @onclick="StartGame">🔥 OYNA</button>
+            <button class="menu-btn rules-btn" @onclick="() => showRules = true">📜 KURALLAR</button>
+        </div>
+    </div>
+
+    @if (showRules)
+    {
+        <div class="rules-overlay">
+            <div class="rules-content">
+                <h2>OYUN KURALLARI</h2>
+                <div class="rules-text">
+                    <p><strong>Amaç:</strong> İblis Tahtı'na ulaşana kadar karşına çıkan düşmanları iskambil kombolarıyla yen.</p>
+                    
+                    <h3>⚔️ Nasıl Hasar Verilir?</h3>
+                    <ul>
+                        <li><strong>Tekli:</strong> Rastgele kart (10 Hasar)</li>
+                        <li><strong>Per (İkili):</strong> Aynı rakamdan 2 kart (20 Hasar)</li>
+                        <li><strong>Üçlü:</strong> Aynı rakamdan 3 kart (80 Hasar)</li>
+                        <li><strong>Marş (Sıralı):</strong> 3-4-5-6-7 gibi sıralı (100 Hasar)</li>
+                        <li><strong>Güruh (Renk):</strong> Hepsi Kupa/Maça vb. (125 Hasar)</li>
+                        <li><strong>Dörtlü:</strong> Aynı rakamdan 4 kart (400 Hasar)</li>
+                        <li><strong>Hücum Güruhu:</strong> Hem sıralı hem aynı renk (600 Hasar)</li>
+                        <li><strong>İBLİSİN ELİ:</strong> Aynı renk A-K-Q-J-10 (2000 Hasar - YOK EDER!)</li>
+                    </ul>
+
+                    <h3>♻️ İpuçları</h3>
+                    <p>Kötü kart gelirse <strong>Iskarta</strong> butonunu kullan (Hakkın sınırlı!). Tapınaklarda canını yenilemeyi unutma.</p>
+                </div>
+                <button class="close-btn" @onclick="() => showRules = false">KAPAT</button>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public EventCallback OnPlayClicked { get; set; }
+    bool showRules = false;
+
+    async Task StartGame()
+    {
+        await OnPlayClicked.InvokeAsync();
+    }
+}
+
+<style>
+    .menu-container {
+        position: fixed; top: 0; left: 0; width: 100%; height: 100vh;
+        background: transparent;
+        display: flex; justify-content: center; align-items: center; text-align: center; color: white;
+        font-family: 'Segoe UI', serif; z-index: 200;
+    }
+    .game-title { font-size: 80px; color: #e63946; text-shadow: 0 0 20px #ff0000; margin-bottom: 0; letter-spacing: 5px; animation: glow 2s infinite alternate; }
+    .game-subtitle { font-size: 24px; color: #888; margin-bottom: 50px; font-style: italic; }
+    
+    .button-group { display: flex; flex-direction: column; gap: 20px; width: 300px; margin: 0 auto; }
+    .menu-btn { padding: 20px; font-size: 24px; border: none; cursor: pointer; border-radius: 5px; font-weight: bold; transition: all 0.3s; }
+    .play-btn { background: #e63946; color: white; box-shadow: 0 0 15px #e63946; }
+    .play-btn:hover { transform: scale(1.05); background: #ff4d4d; }
+    .rules-btn { background: transparent; border: 2px solid #555; color: #ccc; }
+    .rules-btn:hover { border-color: white; color: white; background: rgba(255,255,255,0.1); }
+
+    /* Kurallar Penceresi */
+    .rules-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); display: flex; justify-content: center; align-items: center; z-index: 300; }
+    .rules-content { background: #222; padding: 40px; border: 2px solid #ffd700; border-radius: 10px; max-width: 600px; width: 90%; text-align: left; max-height: 80vh; overflow-y: auto; }
+    .rules-content h2 { text-align: center; color: #ffd700; border-bottom: 1px solid #444; padding-bottom: 10px; }
+    .rules-content ul { list-style: none; padding: 0; }
+    .rules-content li { padding: 5px 0; border-bottom: 1px solid #333; color: #ccc; }
+    .rules-content strong { color: #e63946; }
+    .close-btn { width: 100%; padding: 15px; margin-top: 20px; background: #555; color: white; border: none; cursor: pointer; font-weight: bold; }
+    .close-btn:hover { background: #777; }
+
+    @@keyframes glow { from { text-shadow: 0 0 10px #800000; } to { text-shadow: 0 0 30px #ff0000; } }
+</style>

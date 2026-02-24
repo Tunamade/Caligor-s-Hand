@@ -1,0 +1,267 @@
+﻿@page "/"
+@using IblisinEliClone.Models
+@using IblisinEliClone.Services
+@using IblisinEliClone.Components
+
+<PageTitle>Caligor'un Eli</PageTitle>
+
+<div class="main-container @(CurrentState.ToString().ToLower())-bg">
+    @if (CurrentState == GameState.Menu)
+    {
+        <MainMenu OnPlayClicked="StartGame" />
+    }
+    else if (CurrentState == GameState.Map)
+    {
+        <MapScreen MapStages="MapStages" 
+                   OnNodeSelected="HandleNodeSelection" 
+                   OnMenuRequested="ReturnToMainMenu" />
+        
+        @* YENİ: Tüccar Ekranı (Shop Overlay) *@
+        @if (ActiveShopNode != null)
+        {
+            <div class="shop-overlay">
+                <div class="shop-content">
+                    <h2 style="color:#f1c40f; margin-bottom:10px;">💰 GEZGİN TÜCCAR</h2>
+                    <p style="color:white; margin-bottom:20px;">Mevcut Altın: <span style="color:#ffd700; font-weight:bold; font-size:1.2em;">@Player.Gold</span></p>
+                    
+                    <div class="shop-items">
+                        <div class="shop-card">
+                            <div class="item-icon">🃏</div>
+                            <h3>Usta Stratejist</h3>
+                            <p>+2 Ekstra Iskarta Hakkı</p>
+                            <button disabled="@(Player.Gold < 30 || Player.BonusDiscard >= 2)" 
+                                    @onclick="BuyDiscard" 
+                                    class="@(Player.BonusDiscard >= 2 ? "owned" : "")">
+                                @(Player.BonusDiscard >= 2 ? "SATIN ALINDI" : "30 ALTIN")
+                            </button>
+                        </div>
+
+                        <div class="shop-card">
+                            <div class="item-icon">⚔️</div>
+                            <h3>İblis Keser</h3>
+                            <p>2x Kalıcı Hasar</p>
+                            <button disabled="@(Player.Gold < 40 || Player.HasDoubleDamage)" 
+                                    @onclick="BuyDoubleDamage"
+                                    class="@(Player.HasDoubleDamage ? "owned" : "")">
+                                @(Player.HasDoubleDamage ? "SATIN ALINDI" : "40 ALTIN")
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <button class="leave-btn" @onclick="CloseShop">Yola Devam Et</button>
+                </div>
+            </div>
+        }
+
+        @if (!string.IsNullOrEmpty(PopupMessage))
+        {
+            <div class="map-overlay">
+                <div class="overlay-content">
+                    <p>@PopupMessage</p>
+                    <button class="action-btn" @onclick="() => PopupMessage = null">Tamam</button>
+                </div>
+            </div>
+        }
+    }
+    else if (CurrentState == GameState.Battle && CurrentEnemy != null)
+    {
+        <BattleScreen Player="Player" 
+                      Enemy="CurrentEnemy!" 
+                      OnBattleEnded="HandleBattleEnd" 
+                      OnMenuRequested="ReturnToMainMenu" 
+                      OnPlayerDied="HandlePlayerDeath"/>
+    }
+
+    @if (IsGameOver)
+    {
+        <div class="game-over-overlay">
+            <div class="game-over-content">
+                <h1 class="dead-title">💀 ÖLDÜN 💀</h1>
+                <p>Yolculuğun burada sona erdi...</p>
+                <div class="game-over-actions">
+                    <button class="restart-btn" @onclick="StartGame">🔄 YENİ OYUN</button>
+                    <button class="menu-return-btn" @onclick="ReturnToMainMenu">🏠 ANA MENÜ</button>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    enum GameState { Menu, Map, Battle }
+    GameState CurrentState = GameState.Menu;
+
+    GameEntity Player = new() { Name = "Gezgin", Health = 100, MaxHealth = 100 };
+    GameEntity? CurrentEnemy;
+    MapNode? ActiveShopNode; // Tüccar kontrolü için
+    string? PopupMessage;
+    
+    bool IsGameOver = false;
+
+    List<MapStage> MapStages = new();
+    int CurrentStageIndex = 0;
+
+    protected override void OnInitialized() { }
+
+    void StartGame()
+    {
+        // YENİ: Oyunu başlatırken ekonomiyi ve buffları SIFIRLA
+        Player = new GameEntity { 
+            Name = "Gezgin", 
+            Health = 100, 
+            MaxHealth = 100, 
+            Gold = 0,             // Para sıfırlanır
+            BonusDiscard = 0,     // Buff sıfırlanır
+            HasDoubleDamage = false // Buff sıfırlanır
+        };
+
+        IsGameOver = false;
+        CurrentStageIndex = 0;
+        GenerateMap();
+        CurrentState = GameState.Map;
+    }
+
+    void ReturnToMainMenu()
+    {
+        IsGameOver = false;
+        CurrentState = GameState.Menu;
+    }
+
+    void GenerateMap()
+    {
+        MapStages.Clear();
+        int id = 1;
+        
+        // 1. AŞAMA: Orman
+        var s1 = new MapStage { StageIndex = 0 };
+        s1.Nodes.Add(new MapNode { Id = id++, Name = "Orman", Type = "Enemy", Emoji = "🌲", Status = "available", DifficultyLevel = 1 });
+        MapStages.Add(s1);
+
+        // 2. AŞAMA: Taş Vadi
+        var s2 = new MapStage { StageIndex = 1 };
+        s2.Nodes.Add(new MapNode { Id = id++, Name = "Taş Vadi", Type = "Enemy", Emoji = "🗿", DifficultyLevel = 2 });
+        MapStages.Add(s2);
+        
+        // 3. AŞAMA: Volkan
+        var s3 = new MapStage { StageIndex = 2 };
+        s3.Nodes.Add(new MapNode { Id = id++, Name = "Volkan", Type = "Enemy", Emoji = "🌋", DifficultyLevel = 3 });
+        MapStages.Add(s3);
+
+        // 4. AŞAMA: Yol Ayrımı
+        var s4 = new MapStage { StageIndex = 3 };
+        s4.Nodes.Add(new MapNode { Id = id++, Name = "Kristal Madeni", Type = "Enemy", Emoji = "💎", DifficultyLevel = 4 });
+        s4.Nodes.Add(new MapNode { Id = id++, Name = "Kutsal Tapınak", Type = "Heal", Emoji = "⛲" });
+        MapStages.Add(s4);
+
+        // 5. AŞAMA: Gezgin Tüccar
+        var s5 = new MapStage { StageIndex = 4 };
+        s5.Nodes.Add(new MapNode { Id = id++, Name = "Gezgin Tüccar", Type = "Shop", Emoji = "⛺" });
+        MapStages.Add(s5);
+
+        // 6. AŞAMA: Mezarlık
+        var s6 = new MapStage { StageIndex = 5 };
+        s6.Nodes.Add(new MapNode { Id = id++, Name = "Mezarlık", Type = "Enemy", Emoji = "💀", DifficultyLevel = 5 });
+        MapStages.Add(s6);
+
+        // 7. AŞAMA: Kutsal Tapınak
+        var s7 = new MapStage { StageIndex = 6 };
+        s7.Nodes.Add(new MapNode { Id = id++, Name = "Kutsal Tapınak", Type = "Heal", Emoji = "⛲" });
+        MapStages.Add(s7);
+
+        // 8. AŞAMA: BOSS
+        var s8 = new MapStage { StageIndex = 7 };
+        s8.Nodes.Add(new MapNode { Id = id++, Name = "İBLİS TAHTI", Type = "Enemy", Emoji = "😈", DifficultyLevel = 6 });
+        MapStages.Add(s8);
+    }
+
+    void HandleNodeSelection(MapNode node)
+    {
+        if (node.Status != "available") return;
+
+        if (node.Type == "Enemy")
+        {
+            CurrentEnemy = EnemyFactory.CreateEnemy(node.DifficultyLevel);
+            CurrentState = GameState.Battle;
+        }
+        else if (node.Type == "Heal")
+        {
+            Player.Health = Math.Min(Player.Health + 40, Player.MaxHealth);
+            PopupMessage = "Tapınakta dua ettin... Ruhun ve bedenin yenilendi (+40 Can).";
+            CompleteStage(node);
+        }
+        else if (node.Type == "Shop")
+        {
+            // Tüccar ekranını aç
+            ActiveShopNode = node;
+        }
+    }
+    
+    // YENİ: Tüccar İşlemleri
+    void BuyDiscard() { Player.Gold -= 30; Player.BonusDiscard = 2; }
+    void BuyDoubleDamage() { Player.Gold -= 40; Player.HasDoubleDamage = true; }
+    
+    void CloseShop() {
+        if (ActiveShopNode != null) CompleteStage(ActiveShopNode);
+        ActiveShopNode = null;
+    }
+
+    void HandleBattleEnd(bool isVictory)
+    {
+        CurrentState = GameState.Map;
+        if (isVictory)
+        {
+            var activeNode = MapStages[CurrentStageIndex].Nodes.First(n => n.Status == "available" && n.Type == "Enemy");
+            CompleteStage(activeNode);
+            PopupMessage = "Zafer! Yoluna devam edebilirsin.";
+        }
+    }
+    
+    void HandlePlayerDeath()
+    {
+        IsGameOver = true;
+    }
+
+    void CompleteStage(MapNode completedNode)
+    {
+        completedNode.Status = "completed";
+        foreach (var node in MapStages[CurrentStageIndex].Nodes) if (node.Id != completedNode.Id) node.Status = "skipped";
+        CurrentStageIndex++;
+        if (CurrentStageIndex < MapStages.Count) foreach (var n in MapStages[CurrentStageIndex].Nodes) n.Status = "available";
+    }
+}
+
+<style>
+    /* MAĞAZA (SHOP) STİLLERİ */
+    .shop-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); display: flex; align-items: center; justify-content: center; z-index: 500; backdrop-filter: blur(5px); }
+    .shop-content { background: #2c3e50; padding: 40px; border: 3px solid #f1c40f; border-radius: 20px; text-align: center; box-shadow: 0 0 50px rgba(241, 196, 15, 0.3); }
+    .shop-items { display: flex; gap: 30px; margin: 30px 0; justify-content: center; }
+    .shop-card { background: #34495e; padding: 20px; border-radius: 15px; border: 1px solid #555; width: 200px; display: flex; flex-direction: column; align-items: center; transition: transform 0.2s; }
+    .shop-card:hover { transform: translateY(-5px); border-color: #f1c40f; }
+    .item-icon { font-size: 50px; margin-bottom: 10px; }
+    .shop-card h3 { color: #f1c40f; margin: 5px 0; font-size: 18px; }
+    .shop-card p { color: #ccc; font-size: 14px; margin-bottom: 15px; }
+    .shop-card button { background: #27ae60; border: none; padding: 10px 20px; border-radius: 5px; color: white; font-weight: bold; cursor: pointer; width: 100%; }
+    .shop-card button:disabled { background: #7f8c8d; cursor: not-allowed; opacity: 0.6; }
+    .shop-card button.owned { background: #2980b9; cursor: default; }
+    .leave-btn { margin-top: 20px; padding: 12px 40px; background: #e67e22; border: none; color: white; font-size: 16px; border-radius: 8px; cursor: pointer; font-weight: bold; transition: all 0.2s; }
+    .leave-btn:hover { background: #d35400; transform: scale(1.05); }
+
+    /* MEVCUT STİLLER */
+    .main-container { font-family: 'Segoe UI', sans-serif; min-height: 100vh; color: white; background-size: cover; background-position: center; background-repeat: no-repeat; transition: background-image 0.8s ease-in-out; }
+    .menu-bg { background-image: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('images/menu_bg.jpg'); background-color: #1a0000; }
+    .map-bg { background-image: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('images/map_bg.jpg'); background-color: #1a1a1a; }
+    .battle-bg { background-image: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('images/battle_bg.jpg'); background-color: #0a0a0a; }
+    .map-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: flex; align-items: center; justify-content: center; z-index: 100; }
+    .overlay-content { background: rgba(51, 51, 51, 0.9); padding: 30px; border: 2px solid gold; text-align: center; border-radius: 10px; max-width: 400px; backdrop-filter: blur(5px); }
+    .action-btn { background: #27ae60; color: white; padding: 10px 20px; border: none; margin-top: 15px; cursor: pointer; border-radius: 5px; font-weight: bold; }
+    .game-over-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.95); display: flex; align-items: center; justify-content: center; z-index: 200; animation: fadeIn 2s; }
+    .game-over-content { text-align: center; }
+    .dead-title { font-size: 80px; color: #800000; margin-bottom: 20px; text-shadow: 0 0 20px red; animation: pulse 2s infinite; }
+    .game-over-actions { display: flex; gap: 20px; justify-content: center; margin-top: 40px; }
+    .restart-btn { background: #e63946; color: white; font-size: 20px; padding: 15px 30px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; transition: transform 0.2s; }
+    .restart-btn:hover { background: #ff0000; transform: scale(1.1); box-shadow: 0 0 20px #ff0000; }
+    .menu-return-btn { background: transparent; border: 2px solid #555; color: #ccc; font-size: 20px; padding: 15px 30px; border-radius: 5px; cursor: pointer; transition: all 0.2s; }
+    .menu-return-btn:hover { border-color: white; color: white; background: rgba(255,255,255,0.1); }
+    @@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @@keyframes pulse { 0% { opacity: 0.8; transform: scale(1); } 50% { opacity: 1; transform: scale(1.05); } 100% { opacity: 0.8; transform: scale(1); } }
+</style>
